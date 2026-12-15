@@ -5,8 +5,8 @@
   const NOTE = "Changes go through Telegram or Grok Bot chat for now";
   // a bot is alive when its heartbeat is within 120s of the snapshot (a stale snapshot shows the offline row)
   const alive = (st, hb) => !!(st && hb && st.ts - hb < 120 && Date.now() / 1000 - st.ts < 900);
-  // never claim a verification that did not happen: PAPER checks are null
-  const verifyText = (o, mode) => (o.screen_ok && o.api_ok && o.chain_ok) ? "verified" : mode === "PAPER" ? "PAPER · not verified" : "not verified";
+  // never claim a verification that did not happen: only a LIVE click result 'filled' (live_orders.verified) counts
+  const verifyText = (o, mode) => o.verified ? "verified" : mode === "PAPER" ? "PAPER · not verified" : o.status === "clicking" ? "waiting for click result" : "not verified";
   const COLORS = { scanner: "#64d2ff", analyst: "#ffd60a", brain: "#bf5af2", executor: "#00d35a", risk: "#ff6b9a" };
   const NAMES = { scanner: "Scanner", analyst: "Analyst", brain: "Brain", executor: "Executor", risk: "Risk" };
   const LAYERS = ["Mint authority", "Freeze authority", "Dev wallet", "Top 10", "Liquidity", "Pool age", "Bundles", "Delegations"];
