@@ -1,0 +1,7 @@
+*.log
+*.db
+*.db-*
+.env
+secrets/
+desk-secrets/
+*.tmp
