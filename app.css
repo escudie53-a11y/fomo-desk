@@ -187,7 +187,7 @@ body{font-family:var(--mono);font-size:13px}
 .p-h .t{font-weight:700;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .p-h .t i{font-style:normal;color:var(--orange)}
 .p-h .tabs{display:flex;gap:8px;color:var(--ter)}
-.p-h .tabs button{color:var(--ter);font-size:10px;padding:2px 0}
+.p-h .tabs button{color:var(--ter);font-size:11px;padding:2px 0}.p-h .tabs button.on{font-weight:700}
 .p-h .tabs button.on{color:var(--text);border-bottom:1px solid var(--orange)}
 .p-h .r{margin-left:auto;color:var(--ter);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .p-b{padding:6px 8px;flex:1;min-height:0}
@@ -199,7 +199,7 @@ body{font-family:var(--mono);font-size:13px}
 .ag .n{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--c)}
 .ag .n .d{width:6px;height:6px;border-radius:3px;background:var(--green);margin-left:auto}
 .ag .n .d.x{background:var(--red)}
-.ag .l{font-size:10px;color:var(--sec);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag .l{font-size:10px;color:var(--sec);margin-top:2px;line-height:1.3;overflow-wrap:anywhere}
 .ag .h{font-size:9px;color:var(--ter);margin-top:1px}
 .ag .mini{display:flex;gap:2px;margin-top:4px}
 .ag .mini i{flex:1;height:4px;background:#222;border-radius:1px}.ag .mini i.g{background:var(--green)}.ag .mini i.r{background:var(--red)}
