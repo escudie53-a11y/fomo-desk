@@ -1,1 +1,1 @@
-{"mode":"PAPER","ts":1797320710.9853232,"cash":33.21,"value":33.21,"positions":[],"waiting":[],"heartbeats":{"analyst":1797320710.9411728,"brain":1797320710.9413157,"executor":1797320710.9413533,"risk":1797320710.9415386},"scans":{},"locked":false,"noMoreBuys":false}
+{"mode":"PAPER","ts":1797320891.00733,"cash":33.21,"value":33.21,"positions":[],"waiting":[],"heartbeats":{"analyst":1797320890.9653976,"brain":1797320890.9655545,"executor":1797320890.9655952,"risk":1797320886.0298164,"scanner":1797320831.0779774},"scans":{"kill":1},"locked":false,"noMoreBuys":false}
