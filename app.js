@@ -3,6 +3,10 @@
   "use strict";
   const POLL_S = 15, STALE_S = 15 * 60;
   const NOTE = "Changes go through Telegram or Grok Bot chat for now";
+  // a bot is alive when its heartbeat is within 120s of the snapshot (a stale snapshot shows the offline row)
+  const alive = (st, hb) => !!(st && hb && st.ts - hb < 120 && Date.now() / 1000 - st.ts < 900);
+  // never claim a verification that did not happen: PAPER checks are null
+  const verifyText = (o, mode) => (o.screen_ok && o.api_ok && o.chain_ok) ? "verified" : mode === "PAPER" ? "PAPER · not verified" : "not verified";
   const COLORS = { scanner: "#64d2ff", analyst: "#ffd60a", brain: "#bf5af2", executor: "#00d35a", risk: "#ff6b9a" };
   const NAMES = { scanner: "Scanner", analyst: "Analyst", brain: "Brain", executor: "Executor", risk: "Risk" };
   const LAYERS = ["Mint authority", "Freeze authority", "Dev wallet", "Top 10", "Liquidity", "Pool age", "Bundles", "Delegations"];
@@ -155,14 +159,14 @@
     const multiple = st.multiple;
     const ranges = ["LIVE", "1H", "4H", "1D", "1W", "ALL"].map(r => `<button class="${S.range === r ? "on" : ""}" data-range="${r}">${r}</button>`).join("");
     const lo = st.lastOrder;
-    const lastOrder = lo ? `<div class="lastorder"><span>${lo.side === "buy" ? "Bought" : "Sold"} ${esc(lo.symbol || short(lo.mint))} · ${money(lo.fill_usd || lo.usd)} · ${lo.status === "done" ? "verified" : esc(lo.status)}</span>
+    const lastOrder = lo ? `<div class="lastorder"><span>${lo.side === "buy" ? "Bought" : "Sold"} ${esc(lo.symbol || short(lo.mint))} · ${money(lo.fill_usd || lo.usd)} · ${verifyText(lo, st.mode)}</span>
         <span class="checks"><i>screen ${lo.screen_ok == null ? "–" : lo.screen_ok ? "✓" : "✕"}</i><i>api ${lo.api_ok == null ? "–" : lo.api_ok ? "✓" : "✕"}</i><i>chain ${lo.chain_ok == null ? "–" : lo.chain_ok ? "✓" : "✕"}</i></span></div>`
       : `<div class="lastorder ter">No orders yet</div>`;
     const laneColor = /Executor/.test(st.lane) ? COLORS.executor : /Risk/.test(st.lane) ? COLORS.risk : "rgba(235,235,245,.6)";
     const frameLabel = st.frames && st.frames.last ? "Last frame " + hhmm(st.frames.last) : "No frames in PAPER";
     const acts = (S.activity || []).slice(0, 5);
     const noTrades = !(st.positions || []).length && !(S.chart && S.chart.marks && S.chart.marks.length);
-    const running = Object.values(st.heartbeats || {}).length ? ["scanner", "analyst", "brain", "executor", "risk"].filter(k => st.heartbeats[k] && Date.now() / 1000 - st.heartbeats[k] < 180).length : 0;
+    const running = ["scanner", "analyst", "brain", "executor", "risk"].filter(k => alive(st, (st.heartbeats || {})[k])).length;
     return nav("Grok Bot") + errorRow() + `
       <div class="balance-row"><div class="balance num">${odometer(st.value)}</div>${badge()}</div>
       <div class="sub"><span class="${(st.todayPct || 0) >= 0 ? "up" : "down"}">${pct(st.todayPct)} today</span>
@@ -187,7 +191,7 @@
     if (!st) return nav("Bots") + errorRow() + `<div class="h1">Bots</div>` + skelList(5);
     return nav("Bots") + errorRow() + `<div class="h1">Bots</div>` + ["scanner", "analyst", "brain", "executor", "risk"].map(k => {
       const b = (st.bots || {})[k] || {};
-      const hb = b.heartbeat, alive = hb && Date.now() / 1000 - hb < 180;
+      const hb = b.heartbeat, isAlive = alive(st, hb);
       const decs = (b.decisions || []).slice(0, 20).map(d => {
         let text, val;
         if (k === "scanner") { text = (d.symbol || short(d.mint)) + (d.verdict === "kill" ? " · killed" : " · passed"); val = d.verdict === "kill" ? d.reason : "→ Analyst"; }
@@ -196,7 +200,7 @@
         return `<div class="dec"><span>${esc(text)} · ${hhmm(d.ts)}</span><span style="text-align:right"><span class="muted">${esc(val || "")}</span> ${fomoLink(d.link, "FOMO")}</span></div>`;
       }).join("") || '<div class="dec ter">No decisions yet</div>';
       const locked = k === "risk" && b.locked;
-      return `<div class="bigcard"><div class="bighead"><span class="status" style="background:${alive ? "var(--green)" : "var(--red)"}"></span>
+      return `<div class="bigcard"><div class="bighead"><span class="status" style="background:${isAlive ? "var(--green)" : "var(--red)"}"></span>
         <span class="name" style="color:${COLORS[k]}">${NAMES[k]}</span><span class="muted">${esc(b.label || "")}</span>
         <span class="switch on disabled" title="${locked ? "Locked while a position is open" : NOTE}"></span></div>
         <div class="note">${locked ? "Can't pause Risk while a position is open." : "Pause: " + NOTE}</div>
@@ -306,7 +310,7 @@
     const pts = (S.chart.points || []).filter(p => now - p.ts <= span);
     const marks = (S.chart.marks || []).map(m => ({ ts: m.ts, color: m.kind === "bought" ? "#0a84ff" : m.kind === "sold" ? "#00d35a" : "#ff453a",
       text: m.kind === "bought" ? m.title : m.kind === "sold" ? (m.value || "").split(" ")[0] : ((m.value || "").replace(/^-/, "-") ) }));
-    marks.forEach((m, i) => { const src = S.chart.marks[i]; if (src.kind === "stopped") m.text = "-" + (S.state ? S.state.settings.risk.find(x => x.key === "stop_pct").value : 25) + "% · " + (src.value || ""); });
+    marks.forEach((m, i) => { const src = S.chart.marks[i]; if (src.kind !== "bought") m.text = (src.pct != null ? (src.pct > 0 ? "+" : "") + Math.round(src.pct) + "% · " : "") + (src.value || ""); });
     DeskChart.line(cv, { points: pts, marks, start: S.chart.startCash, animateLast: S.chartAnim > 0, animStart: S.chartAnim,
       emptyText: "No balance history in this range" });
   }
